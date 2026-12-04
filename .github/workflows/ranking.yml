@@ -98,8 +98,17 @@ jobs:
               rows.sort(key=lambda r: r["minutes"], reverse=True)
               return rows[:20]
 
-          result = {"week": diff(7), "month": diff(30),
+                   def total():
+              now = history[today.isoformat()]
+              rows = []
+              for u, t in now.items():
+                  rows.append({"name": names.get(u, u[:8]), "minutes": round(t / 20 / 60, 1)})
+              rows.sort(key=lambda r: r["minutes"], reverse=True)
+              return rows[:20]
+
+          result = {"week": diff(7), "month": diff(30), "all": total(),
                     "updated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
+
           history = {k: history[k] for k in sorted(history)[-60:]}
 
           for path, obj in ((OUT_H, history), (OUT_R, result)):
