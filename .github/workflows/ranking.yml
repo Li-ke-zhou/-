@@ -26,12 +26,23 @@ jobs:
           W: ${{ secrets.SFTP_PASS }}
         run: |
           mkdir -p pull/world
-          scp() { sshpass -p "$W" scp -o StrictHostKeyChecking=no -P "$P" "$U@$H:$1" "$2"; }
-          scp usercache.json pull/ || echo "usercache.json 拉取失败，玩家名显示为 UUID 前缀"
-          scp -r world/stats pull/world/ || echo "world/stats 拉取失败，检查世界文件夹名"
-          COUNT=$(find pull -name '*.json' | wc -l)
-          echo "--- 拉到的文件数: $COUNT ---"
-          [ "$COUNT" -gt 0 ] || { echo "没有拉到统计文件，检查世界文件夹名和 SFTP 信息"; exit 1; }
+          echo "--- 拉取 usercache.json ---"
+          if sshpass -p "$W" scp -o StrictHostKeyChecking=no -P "$P" "$U@$H:usercache.json" pull/; then
+            echo "usercache.json 成功"
+          else
+            echo "usercache.json 失败，检查实际路径"
+          fi
+          echo "--- 拉取 world/stats ---"
+          if sshpass -p "$W" scp -r -o StrictHostKeyChecking=no -P "$P" "$U@$H:world/stats" pull/world/; then
+            echo "world/stats 成功"
+          else
+            echo "world/stats 失败，检查世界文件夹名"
+          fi
+          echo "--- pull 目录里的文件 ---"
+          find pull -type f | head -50
+          COUNT=$(find pull -type f -path '*/stats/*.json' | wc -l)
+          echo "--- 统计文件数: $COUNT ---"
+          [ "$COUNT" -gt 0 ] || { echo "没有拉到统计文件，本次失败"; exit 1; }
 
       - name: 计算榜单
         run: |
