@@ -99,7 +99,7 @@ jobs:
               rows.sort(key=lambda r: r["minutes"], reverse=True)
               return rows[:20]
 
-                   def total():
+            def total():
               now = history[today.isoformat()]
               rows = []
               for u, t in now.items():
