@@ -1,0 +1,55 @@
+name: weekly-ranking
+on:
+  schedule:
+    - cron: '20 20 * * 0'      # 北京时间每周一 04:20
+  workflow_dispatch:           # 手动触发，第一次测试用
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 sshpass
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+
+      - name: 从简幻欢拉取 stats
+        env:
+          H: ${{ secrets.SFTP_HOST }}
+          P: ${{ secrets.SFTP_PORT }}
+          U: ${{ secrets.SFTP_USER }}
+          W: ${{ secrets.SFTP_PASS }}
+        run: |
+          mkdir -p pull
+          scp() { sshpass -p "$W" scp -o StrictHostKeyChecking=no -P "$P" "$U@$H:$1" "$2"; }
+          scp usercache.json pull/ || echo "usercache.json 拉取失败，玩家名将显示为 UUID 前缀"
+          scp -r world/stats pull/world/stats || echo "world/stats 拉取失败，检查世界文件夹名"
+          echo "--- 拉到的文件数 ---"
+          find pull -name '*.json' | wc -l
+
+      - name: 计算榜单
+        run: python3 tools/playtime.py
+
+      - name: 提交
+        run: |
+          git config user.name  "ranking-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add tools/history.json
+          git commit -m "快照 $(date +%F)" || echo "无变化"
+          git push
+
+      - name: 发布到 gh-pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git fetch origin gh-pages
+          rm -rf /tmp/site && git worktree add /tmp/site origin/gh-pages
+          cp ranking.json /tmp/site/data/ranking.json
+          cd /tmp/site
+          git add data/ranking.json
+          git diff --cached --quiet && { echo "榜单无变化"; exit 0; }
+          git -c user.name="ranking-bot" -c user.email="bot@users.noreply.github.com" \
+              commit -m "榜单更新 $(date +%F)"
+          git push origin HEAD:gh-pages
