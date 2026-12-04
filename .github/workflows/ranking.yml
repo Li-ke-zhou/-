@@ -76,7 +76,6 @@ jobs:
                   t = c.get("minecraft:play_time", c.get("minecraft:play_one_minute"))
                   if isinstance(t, int):
                       out[u] = out.get(u, 0) + t
-
               return out
 
           history = {}
@@ -99,7 +98,7 @@ jobs:
               rows.sort(key=lambda r: r["minutes"], reverse=True)
               return rows[:20]
 
-            def total():
+          def total():
               now = history[today.isoformat()]
               rows = []
               for u, t in now.items():
@@ -109,7 +108,6 @@ jobs:
 
           result = {"week": diff(7), "month": diff(30), "all": total(),
                     "updated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
-
           history = {k: history[k] for k in sorted(history)[-60:]}
 
           for path, obj in ((OUT_H, history), (OUT_R, result)):
@@ -117,9 +115,10 @@ jobs:
               with open(tmp, "w", encoding="utf-8") as f:
                   json.dump(obj, f, ensure_ascii=False, indent=2)
               os.replace(tmp, path)
-          print("week:", len(result["week"]), "month:", len(result["month"]))
+          print("week:", len(result["week"]), "month:", len(result["month"]), "all:", len(result["all"]))
           PY
           python3 tools/playtime.py
+
 
       - name: 提交快照
         run: |
