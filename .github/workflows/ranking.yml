@@ -1,0 +1,140 @@
+name: weekly-ranking
+
+on:
+  schedule:
+    - cron: '20 20 * * 0'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 安装 sshpass
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+
+      - name: 从简幻欢拉取 stats
+        env:
+          H: ${{ secrets.SFTP_HOST }}
+          P: ${{ secrets.SFTP_PORT }}
+          U: ${{ secrets.SFTP_USER }}
+          W: ${{ secrets.SFTP_PASS }}
+        run: |
+          mkdir -p pull/world
+          scp() { sshpass -p "$W" scp -o StrictHostKeyChecking=no -P "$P" "$U@$H:$1" "$2"; }
+          scp usercache.json pull/ || echo "usercache.json 拉取失败，玩家名显示为 UUID 前缀"
+          scp -r world/stats pull/world/ || echo "world/stats 拉取失败，检查世界文件夹名"
+          COUNT=$(find pull -name '*.json' | wc -l)
+          echo "--- 拉到的文件数: $COUNT ---"
+          [ "$COUNT" -gt 0 ] || { echo "没有拉到统计文件，检查世界文件夹名和 SFTP 信息"; exit 1; }
+
+      - name: 计算榜单
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p tools
+          cat > tools/playtime.py <<'PY'
+          import json, os, glob, datetime
+
+          ROOT    = "pull"
+          OUT_H   = "tools/history.json"
+          OUT_R   = "ranking.json"
+          NAMES   = os.path.join(ROOT, "usercache.json")
+
+          def key(s): return s.replace("-", "").lower()
+
+          names = {}
+          if os.path.exists(NAMES):
+              with open(NAMES, encoding="utf-8") as f:
+                  for row in json.load(f):
+                      names[key(row["uuid"])] = row["name"]
+
+          def read_ticks():
+              out = {}
+              for p in glob.glob(os.path.join(ROOT, "**", "stats", "*.json"), recursive=True):
+                  u = key(os.path.basename(p)[:-5])
+                  try:
+                      with open(p, encoding="utf-8") as f: d = json.load(f)
+                  except Exception:
+                      continue
+                  c = d.get("stats", {}).get("minecraft:custom", {})
+                  t = c.get("minecraft:play_time", c.get("minecraft:play_one_minute"))
+                  if isinstance(t, int) and t > out.get(u, -1):
+                      out[u] = t
+              return out
+
+          history = {}
+          if os.path.exists(OUT_H):
+              with open(OUT_H, encoding="utf-8") as f: history = json.load(f)
+
+          today = datetime.date.today()
+          history[today.isoformat()] = read_ticks()
+
+          def diff(days):
+              target = (today - datetime.timedelta(days=days)).isoformat()
+              older  = sorted(k for k in history if k <= target)
+              base   = history[older[-1]] if older else {}
+              now    = history[today.isoformat()]
+              rows = []
+              for u, t in now.items():
+                  b = base.get(u)
+                  if b is None or t <= b: continue
+                  rows.append({"name": names.get(u, u[:8]), "minutes": round((t - b) / 20 / 60, 1)})
+              rows.sort(key=lambda r: r["minutes"], reverse=True)
+              return rows[:20]
+
+          result = {"week": diff(7), "month": diff(30),
+                    "updated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
+          history = {k: history[k] for k in sorted(history)[-60:]}
+
+          for path, obj in ((OUT_H, history), (OUT_R, result)):
+              tmp = path + ".tmp"
+              with open(tmp, "w", encoding="utf-8") as f:
+                  json.dump(obj, f, ensure_ascii=False, indent=2)
+              os.replace(tmp, path)
+          print("week:", len(result["week"]), "month:", len(result["month"]))
+          PY
+          python3 tools/playtime.py
+
+      - name: 提交快照
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "ranking-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add tools/history.json
+          if git diff --cached --quiet; then echo "快照无变化"; else git commit -m "快照 $(date +%F)"; fi
+          git push
+
+      - name: 发布到 gh-pages
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          rm -rf /tmp/site
+          git fetch origin
+          if git show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+            git worktree add /tmp/site origin/gh-pages
+          else
+            git worktree add --detach /tmp/site
+            cd /tmp/site
+            git checkout --orphan gh-pages
+            git rm -rf . >/dev/null 2>&1 || true
+            touch .nojekyll
+            mkdir -p data
+            printf '{"week":[],"month":[],"updated":""}' > data/ranking.json
+            git add .nojekyll data/ranking.json
+            git -c user.name="ranking-bot" -c user.email="bot@users.noreply.github.com" commit -m "初始化 gh-pages"
+            git push origin gh-pages
+          fi
+          cd /tmp/site
+          mkdir -p data
+          cp "$GITHUB_WORKSPACE/ranking.json" data/ranking.json
+          git add data/ranking.json
+          if git diff --cached --quiet; then
+            echo "榜单无变化"
+          else
+            git -c user.name="ranking-bot" -c user.email="bot@users.noreply.github.com" commit -m "榜单更新 $(date +%F)"
+            git push origin HEAD:gh-pages
+          fi
