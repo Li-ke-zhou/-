@@ -74,8 +74,9 @@ jobs:
                       continue
                   c = d.get("stats", {}).get("minecraft:custom", {})
                   t = c.get("minecraft:play_time", c.get("minecraft:play_one_minute"))
-                  if isinstance(t, int) and t > out.get(u, -1):
-                      out[u] = t
+                  if isinstance(t, int):
+                      out[u] = out.get(u, 0) + t
+
               return out
 
           history = {}
