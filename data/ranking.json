@@ -4,15 +4,15 @@
   "all": [
     {
       "name": "0chy0",
-      "minutes": 9949.4
+      "minutes": 10164.7
+    },
+    {
+      "name": "WeiciHL",
+      "minutes": 7900.4
     },
     {
       "name": "wctvk",
       "minutes": 7786.9
-    },
-    {
-      "name": "WeiciHL",
-      "minutes": 7534.3
     },
     {
       "name": "Litteric",
@@ -83,5 +83,5 @@
       "minutes": 386.8
     }
   ],
-  "updated": "2026-12-09 04:52"
+  "updated": "2026-12-10 08:54"
 }
