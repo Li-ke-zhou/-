@@ -1,14 +1,31 @@
 {
-  "week": [],
+  "week": [
+    {
+      "name": "WeiciHL",
+      "minutes": 2105.1
+    },
+    {
+      "name": "0chy0",
+      "minutes": 1839.9
+    },
+    {
+      "name": "y12ovo",
+      "minutes": 29.7
+    },
+    {
+      "name": "Litteric",
+      "minutes": 27.7
+    }
+  ],
   "month": [],
   "all": [
     {
       "name": "0chy0",
-      "minutes": 10260.0
+      "minutes": 10370.3
     },
     {
       "name": "WeiciHL",
-      "minutes": 7928.8
+      "minutes": 8137.1
     },
     {
       "name": "wctvk",
@@ -16,7 +33,7 @@
     },
     {
       "name": "Litteric",
-      "minutes": 5645.1
+      "minutes": 5671.7
     },
     {
       "name": "jwz",
@@ -60,7 +77,7 @@
     },
     {
       "name": "y12ovo",
-      "minutes": 1039.4
+      "minutes": 1069.1
     },
     {
       "name": "sjxs_qygg",
@@ -83,5 +100,5 @@
       "minutes": 386.8
     }
   ],
-  "updated": "2026-12-10 12:47"
+  "updated": "2026-12-11 10:23"
 }
