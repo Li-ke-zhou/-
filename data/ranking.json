@@ -1,12 +1,12 @@
 {
   "week": [
     {
-      "name": "WeiciHL",
-      "minutes": 1730.4
+      "name": "0chy0",
+      "minutes": 1757.1
     },
     {
-      "name": "0chy0",
-      "minutes": 1635.6
+      "name": "WeiciHL",
+      "minutes": 1744.1
     },
     {
       "name": "y12ovo",
@@ -25,11 +25,11 @@
   "all": [
     {
       "name": "0chy0",
-      "minutes": 11092.8
+      "minutes": 11429.1
     },
     {
       "name": "WeiciHL",
-      "minutes": 8682.1
+      "minutes": 8968.8
     },
     {
       "name": "wctvk",
@@ -104,5 +104,5 @@
       "minutes": 386.8
     }
   ],
-  "updated": "2026-12-14 09:01"
+  "updated": "2026-12-15 15:00"
 }
