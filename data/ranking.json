@@ -2,26 +2,30 @@
   "week": [
     {
       "name": "0chy0",
-      "minutes": 1071.0
+      "minutes": 852.7
     },
     {
       "name": "WeiciHL",
-      "minutes": 414.6
+      "minutes": 361.7
+    },
+    {
+      "name": "Erick0317",
+      "minutes": 161.0
     },
     {
       "name": "Litteric",
-      "minutes": 5.0
+      "minutes": 12.5
     }
   ],
   "month": [],
   "all": [
     {
       "name": "0chy0",
-      "minutes": 12518.4
+      "minutes": 12615.7
     },
     {
       "name": "WeiciHL",
-      "minutes": 9413.3
+      "minutes": 9568.9
     },
     {
       "name": "wctvk",
@@ -29,7 +33,7 @@
     },
     {
       "name": "Litteric",
-      "minutes": 5676.7
+      "minutes": 5687.3
     },
     {
       "name": "jwz",
@@ -96,5 +100,5 @@
       "minutes": 386.8
     }
   ],
-  "updated": "2026-12-23 00:33"
+  "updated": "2026-12-24 00:29"
 }
