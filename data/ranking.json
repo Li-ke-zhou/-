@@ -2,7 +2,7 @@
   "week": [
     {
       "name": "0chy0",
-      "minutes": 901.6
+      "minutes": 1133.8
     },
     {
       "name": "WeiciHL",
@@ -11,13 +11,17 @@
     {
       "name": "Litteric",
       "minutes": 12.5
+    },
+    {
+      "name": "Erick0317",
+      "minutes": 8.6
     }
   ],
   "month": [],
   "all": [
     {
       "name": "0chy0",
-      "minutes": 13058.6
+      "minutes": 13290.9
     },
     {
       "name": "WeiciHL",
@@ -96,5 +100,5 @@
       "minutes": 386.8
     }
   ],
-  "updated": "2026-12-26 00:12"
+  "updated": "2026-12-26 23:45"
 }
